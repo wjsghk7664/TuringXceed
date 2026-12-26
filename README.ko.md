@@ -21,7 +21,7 @@
 
 ## 아키텍처 핵심 특징
 
-- **네이티브 Turing `sm_75` 팩 & `TuringQ TQ4` (`IMMA.8832`)**: Quadro RTX 6000에서 비트 슬라이스 `W4A4`(`190.3 T` GEMM / `156.5 T` E2E vs `106.5 T` cuBLAS FP16, `cos >= 0.999978`, `0 B` 스필) 및 엄격한 `<=64 KiB` 정적 SMEM 상한.
+- **네이티브 Turing `sm_75` 팩 & `TuringQ TQ4` (`IMMA.8832`)**: Quadro RTX 6000에서 비트 슬라이스 `W4A4`(`190.3 T` GEMM / `156.5 T` E2E, `cos >= 0.999978`, `0 B` 스필) 및 엄격한 `<=64 KiB` 정적 SMEM 상한.
 - **풀 MoE/하이브리드 + 범용 Dense/VLM 지원**: `NemoChonk-Nano-95B`, `NemoChonk-Flash-422B`, `Qwen4-35B-A3B`, `Qwen3.8-Flash-Next-125.7B`, `Hy4.1-flash`, `Gemma 4`, `Muse-Glimmer-1.5-30B` 전반에 네이티브 `sm_75` `IMMA.8816/8832` & `HMMA.1688` 적용.
 - **크로스-NUMA PCIe 멀티-GPU & 무손실 추측 디코딩**: 2× RTX 6000 48GB 풀-VRAM(`NemoChonk-Nano-95B` 프리필 `2,032.8 tok/s`, MTP `138.12 / 161.68 tok/s`), zero-swap 오프로드, OpenAI / Anthropic / Responses / Ollama 서빙.
 
@@ -106,15 +106,15 @@ VX_DFLASH2_MODEL=./models/drafter_dflash2 \
 | **`Qwen4-35B-A3B-KO`** | VTQ 4.2 bpw (2x TP/EP Full-VRAM) | — | mean `96.40` / max `131.66` | DFlash2-B16 (Lossless): mean `152.17` / max `194.90`, E[τ] max 8.47 | — | — |
 | **`Qwen3.8-Flash-Next-125.7B`** | GGUF (PP-2 Zero-Swap) | 4K: `673.3` / 16K: `930.3` / 32K: `1,023.4` | mean `56.89` / max `83.82` | Native MTP (Lossless): mean `109.93` / max `178.13`, E[τ] max 7.06 | — | — |
 
-### 네이티브 `TuringQ TQ4` (`IMMA.8832`) vs NVIDIA cuBLAS FP16 & INT8 (Quadro RTX 6000)
+### 네이티브 `TuringQ TQ4` (`IMMA.8832`) 마이크로커널 벤치마크 (Quadro RTX 6000)
 
 검증 일치도: `cos >= 0.999978`, `max_spill_bytes = 0`.
 
-| Shape (`M × N × K`) | `TQ4 W4A8` E2E (`T`) | `TQ4 W4A8` GEMM (`T`) | `TQ4 W4A4` E2E (`T`) | `TQ4 W4A4` GEMM (`T`) | `cuBLAS FP16` (`T`) | `cuBLAS INT8` (`T`) |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `1024 × 4096 × 14336` | `114.5` | `132.5` | **`156.5`** | **`190.3`** | `106.5` | `121.5` |
-| `1024 × 8192 × 8192` | `124.8` | `135.4` | **`166.0`** | **`183.6`** | `106.6` | `179.3` |
-| `1 × 14336 × 4096` | `2.1` | `2.2` | **`2.1`** | **`2.2`** | `0.6` | `0.9` |
+| Shape (`M × N × K`) | `TQ4 W4A8` E2E (`T`) | `TQ4 W4A8` GEMM (`T`) | `TQ4 W4A4` E2E (`T`) | `TQ4 W4A4` GEMM (`T`) |
+| :--- | ---: | ---: | ---: | ---: |
+| `1024 × 4096 × 14336` | `114.5` | `132.5` | **`156.5`** | **`190.3`** |
+| `1024 × 8192 × 8192` | `124.8` | `135.4` | **`166.0`** | **`183.6`** |
+| `1 × 14336 × 4096` | `2.1` | `2.2` | **`2.1`** | **`2.2`** |
 
 ---
 
